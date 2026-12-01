@@ -1,4 +1,4 @@
-# Etsy Connector (`v2.6.0`)
+# Etsy Connector (`v2.7.0`)
 
 ![Etsy Connector Banner](./banner.png)
 

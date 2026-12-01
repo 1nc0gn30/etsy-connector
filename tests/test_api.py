@@ -1,4 +1,4 @@
-"""Comprehensive REST API, security, POD, and profit regression tests for etsy-connector v2.6.0."""
+"""Comprehensive REST API, security, POD, and profit regression tests for etsy-connector v2.7.0."""
 
 from __future__ import annotations
 
@@ -62,7 +62,7 @@ class TestEtsyApi(unittest.TestCase):
         self.assertEqual(data["status"], "healthy")
         self.assertEqual(data["service"], "etsy-connector")
         self.assertEqual(data["port"], self.port)
-        self.assertEqual(data["version"], "2.6.0")
+        self.assertEqual(data["version"], "2.7.0")
         hdrs_lower = {k.lower(): v for k, v in headers.items()}
         self.assertEqual(hdrs_lower.get("x-frame-options"), "SAMEORIGIN")
         self.assertEqual(hdrs_lower.get("x-content-type-options"), "nosniff")
@@ -169,6 +169,23 @@ class TestEtsyApi(unittest.TestCase):
         data = json.loads(body.decode())
         self.assertEqual(data["grade"], "A+")
         self.assertTrue(data["is_ready_to_publish"])
+
+    def test_post_seo_report_endpoint(self):
+        payload = json.dumps({
+            "title": "Botanical Wildflower Heavy Blend Crewneck Sweatshirt, Cottagecore Floral Gift",
+            "tags": ["wildflower crewneck", "botanical sweatshirt", "cottagecore gift"],
+            "description": "Heavyweight unisex crewneck sweatshirt printed with archival botanical artwork. Sizing chart and cold-wash care included.",
+        }).encode()
+        status, _, body = self._raw_request("POST", "/api/seo/report", body=payload, headers={"Content-Type": "application/json"})
+        self.assertEqual(status, 200)
+        data = json.loads(body.decode())
+        self.assertIn("# Etsy SEO Audit Report", data["markdown"])
+        self.assertIn("| Title |", data["markdown"])
+        self.assertTrue(data["markdown"].endswith("\n"))
+        self.assertIsInstance(data["score"], int)
+
+        bad, _, _ = self._raw_request("POST", "/api/seo/report", body=b'{"title": 42, "tags": []}', headers={"Content-Type": "application/json"})
+        self.assertEqual(bad, 400)
 
     def test_post_profit_12_and_15_offsite_ads_and_rounding(self):
         # Verify gross_revenue rounding (38.99 + 4.99 == 43.98, not 43.980000000000004)

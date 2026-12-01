@@ -1,4 +1,4 @@
-"""CLI and TUI regression tests for etsy-connector v2.6.0."""
+"""CLI and TUI regression tests for etsy-connector v2.7.0."""
 
 from __future__ import annotations
 
@@ -32,7 +32,7 @@ class TestEtsyCliAndTui(unittest.TestCase):
         self.assertNotIn("/home/", proc.stdout)
         data = json.loads(proc.stdout)
         self.assertEqual(data["tool"], "etsy-connector")
-        self.assertEqual(data["version"], "2.6.0")
+        self.assertEqual(data["version"], "2.7.0")
         self.assertIn("desktop", data["commands"])
         self.assertIn("pod", data["commands"])
 
@@ -41,7 +41,7 @@ class TestEtsyCliAndTui(unittest.TestCase):
         self.assertEqual(st.returncode, 0, st.stderr)
         self.assertNotIn("/home/", st.stdout)
         sdata = json.loads(st.stdout)
-        self.assertEqual(sdata["version"], "2.6.0")
+        self.assertEqual(sdata["version"], "2.7.0")
         self.assertEqual(sdata["mcp_tool_count"], 8)
 
         dk = self._run(BIN_CLI, "desktop", "--no-browser")
@@ -66,7 +66,7 @@ class TestEtsyCliAndTui(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, proc.stderr)
         self.assertNotIn("/home/", proc.stdout)
         data = json.loads(proc.stdout)
-        self.assertEqual(data["version"], "2.6.0")
+        self.assertEqual(data["version"], "2.7.0")
         self.assertEqual(data["mcp_tools"], 8)
         self.assertIn("offsite_12pct", data["margin_tiers"])
         self.assertGreaterEqual(len(data["braille_meter"]), 4)

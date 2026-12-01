@@ -24,7 +24,7 @@ from . import __version__
 from .client import EtsyClient
 from .mcp_server import MCP_TOOLS_DEFINITIONS
 from .pod_bridge import generate_pod_payload, get_all_provider_catalogs, get_available_blueprints
-from .seo_engine import audit_listing, calculate_profit
+from .seo_engine import audit_listing, calculate_profit, export_seo_markdown
 from .taxonomy import get_taxonomy_categories
 
 MAX_BODY_BYTES = 1_048_576  # 1 MiB strict request body cap
@@ -436,6 +436,21 @@ class EtsyCockpitHandler(BaseHTTPRequestHandler):
                 result = audit_listing(title=title, tags=tags, description=desc)
                 self.stats["audits_performed"] = self.stats.get("audits_performed", 0) + 1
                 self._send_json(HTTPStatus.OK, result)
+                return
+
+            # 1b. SEO Audit Markdown Report
+            if path == "/api/seo/report":
+                title = data.get("title", "")
+                tags = data.get("tags", [])
+                desc = data.get("description", "")
+                if not isinstance(title, str) or not isinstance(desc, str):
+                    raise ValueError("Fields 'title' and 'description' must be strings")
+                if not isinstance(tags, list):
+                    raise ValueError("Field 'tags' must be an array of strings")
+                result = audit_listing(title=title, tags=tags, description=desc)
+                markdown = export_seo_markdown(result)
+                self.stats["audits_performed"] = self.stats.get("audits_performed", 0) + 1
+                self._send_json(HTTPStatus.OK, {"markdown": markdown, "score": result.get("overall_score"), "grade": result.get("grade")})
                 return
 
             # 2. Profit Calculation

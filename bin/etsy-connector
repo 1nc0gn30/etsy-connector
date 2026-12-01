@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Executable launcher for etsy-connector (v2.6.0).
+"""Executable launcher for etsy-connector (v2.7.0).
 
 Engineered by Neal Frazier Tech (@1nc0gn30) • NullAI Platform.
 100% Python Standard Library — Zero External Dependencies.
@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import List
 
 TOOL_NAME = "etsy-connector"
-VERSION = "2.6.0"
+VERSION = "2.7.0"
 LOCAL_PORT = 8108
 SUBCOMMANDS = [
     "mcp",

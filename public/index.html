@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Etsy Connector v2.6.0 • Open API v3, 13-Tag SEO, 12%/15% Fee Engine &amp; Printify/Gelato POD</title>
+  <title>Etsy Connector v2.7.0 • Open API v3, 13-Tag SEO, 12%/15% Fee Engine &amp; Printify/Gelato POD</title>
   <meta name="description" content="Open-access Etsy Open API v3 connector with 13-tag SEO auditor, 0%/12%/15% Offsite Ads fee &amp; break-even calculator, Printify &amp; Gelato POD payload builders, OAuth 2.0 PKCE S256, and 8 MCP tools.">
   <meta name="author" content="Neal Frazier Tech (@1nc0gn30)">
 
   <!-- OpenGraph Meta Tags -->
-  <meta property="og:title" content="Etsy Connector v2.6.0 • Open API v3, SEO Auditor &amp; Printify/Gelato POD">
+  <meta property="og:title" content="Etsy Connector v2.7.0 • Open API v3, SEO Auditor &amp; Printify/Gelato POD">
   <meta property="og:description" content="Local-first Etsy Open API v3 workstation with 13-tag SEO auditing, 0%/12%/15% fee &amp; break-even modeling, Printify &amp; Gelato POD payloads, and 8 stdio MCP tools.">
   <meta property="og:image" content="https://etsy.nullai.tech/og-image.png">
   <meta property="og:url" content="https://etsy.nullai.tech/">
@@ -18,7 +18,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@1nc0gn30">
   <meta name="twitter:creator" content="@1nc0gn30">
-  <meta name="twitter:title" content="Etsy Connector v2.6.0">
+  <meta name="twitter:title" content="Etsy Connector v2.7.0">
   <meta name="twitter:description" content="Etsy Open API v3 workstation with 13-tag SEO auditor, 0%/12%/15% Offsite Ads calculator, Printify &amp; Gelato POD payloads, and 8 MCP tools.">
   <meta name="twitter:image" content="https://etsy.nullai.tech/og-image.png">
 
@@ -33,7 +33,7 @@
       {
         "@type": ["WebApplication", "SoftwareApplication"],
         "name": "Etsy Connector",
-        "softwareVersion": "2.6.0",
+        "softwareVersion": "2.7.0",
         "url": "https://etsy.nullai.tech/",
         "applicationCategory": "BusinessApplication",
         "operatingSystem": "Linux, macOS, Windows",
@@ -61,10 +61,10 @@
         "mainEntity": [
           {
             "@type": "Question",
-            "name": "What engines and MCP tools are included in Etsy Connector v2.6.0?",
+            "name": "What engines and MCP tools are included in Etsy Connector v2.7.0?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Etsy Connector v2.6.0 provides a 13-tag and 140-character SEO auditor, an Etsy fee and break-even calculator covering 0%, 12%, and 15% Offsite Ads tiers, Printify and Gelato POD payload builders, RFC 7636 OAuth 2.0 PKCE S256 helpers, and 8 JSON-RPC 2.0 stdio MCP tools."
+              "text": "Etsy Connector v2.7.0 provides a 13-tag and 140-character SEO auditor, an Etsy fee and break-even calculator covering 0%, 12%, and 15% Offsite Ads tiers, Printify and Gelato POD payload builders, RFC 7636 OAuth 2.0 PKCE S256 helpers, and 8 JSON-RPC 2.0 stdio MCP tools."
             }
           },
           {
@@ -744,7 +744,7 @@
       <div class="brand-block">
         <img src="/icon.png" alt="Etsy Connector commerce emblem" class="brand-mark" width="44" height="44">
         <div>
-          <h1 class="brand-heading">Etsy Connector <span class="eyebrow">v2.6.0</span></h1>
+          <h1 class="brand-heading">Etsy Connector <span class="eyebrow">v2.7.0</span></h1>
           <div class="brand-sub">Open API v3 · 13-Tag SEO · 0%/12%/15% Fees · Printify &amp; Gelato POD · 8 MCP Tools</div>
         </div>
       </div>
@@ -803,6 +803,7 @@
           <div class="action-row">
             <button id="runAuditBtn" type="button" class="btn btn-primary">Run SEO Audit</button>
             <button id="copyTagsBtn" type="button" class="btn">Copy Clean 13 Tags</button>
+            <button id="dlSeoReportBtn" type="button" class="btn" title="Download the SEO audit as a Markdown report">Audit Report (.md)</button>
           </div>
         </div>
 
@@ -1623,6 +1624,23 @@ etsy-connector-tui --once</pre>
       byId('listingDesc').addEventListener('input', runAudit);
       byId('copyTagsBtn').addEventListener('click', function () {
         navigator.clipboard && navigator.clipboard.writeText(byId('listingTags').value);
+      });
+      byId('dlSeoReportBtn').addEventListener('click', async function () {
+        var title = byId('listingTitle').value;
+        var tags = byId('listingTags').value.split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+        var desc = byId('listingDesc').value;
+        try {
+          var rep = await apiPost('/api/seo/report', { title: title, tags: tags, description: desc });
+          var blob = new Blob([rep.markdown], { type: 'text/markdown;charset=utf-8' });
+          var a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'etsy-seo-audit-report.md';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+        } catch (e) {
+          alert('SEO report needs the local :8108 API (start server.py).');
+        }
       });
 
       document.querySelectorAll('.tier-btn').forEach(function (btn) {

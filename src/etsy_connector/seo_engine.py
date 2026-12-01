@@ -190,6 +190,58 @@ def audit_listing(title: str, tags: List[str], description: str = "") -> Dict[st
     }
 
 
+def _md_cell(value: Any) -> str:
+    return (
+        str(value if value is not None else "")
+        .replace("\\", "\\\\")
+        .replace("|", "/")
+        .replace("\r\n", " ")
+        .replace("\n", " ")
+        .strip()[:200]
+    )
+
+
+def export_seo_markdown(audit: Dict[str, Any]) -> str:
+    """Render an SEO audit dict as a paste-ready Markdown report."""
+    if not isinstance(audit, dict):
+        raise ValueError("export_seo_markdown requires an audit dict")
+    title = audit.get("title_audit") or {}
+    tags = audit.get("tags_audit") or {}
+    if not isinstance(title, dict) or not isinstance(tags, dict):
+        raise ValueError("export_seo_markdown requires title_audit and tags_audit mappings")
+    if not title and not tags and "overall_score" not in audit:
+        raise ValueError("export_seo_markdown requires a non-empty audit")
+    lines = [
+        "# Etsy SEO Audit Report",
+        "",
+        f"**Score: {audit.get('overall_score', 'n/a')}/100 (Grade {audit.get('grade', '—')}) — Ready to Publish: {audit.get('is_ready_to_publish', False)}**",
+        "",
+        "| Area | Score | Issues | Top Fix |",
+        "| --- | --- | --- | --- |",
+    ]
+    for label, block in (("Title", title), ("Tags", tags)):
+        issues = block.get("issues") or []
+        recs = block.get("recommendations") or []
+        lines.append(
+            f"| {label} | {_md_cell(block.get('score', 'n/a'))} | {len(issues)} | {_md_cell(recs[0] if recs else '—')} |"
+        )
+    lines.append(f"| Description | {_md_cell(audit.get('description_score', 'n/a'))} | {len(audit.get('description_issues') or [])} | {_md_cell((audit.get('description_recommendations') or ['—'])[0])} |")
+    lines.append("")
+    lines.append(f"Shared title/tag keywords ({audit.get('shared_keywords_count', 0)}): {', '.join(_md_cell(k) for k in (audit.get('shared_keywords') or [])[:8]) or '—'}")
+    lines.append("")
+    for label, block in (("Title findings", title), ("Tag findings", tags)):
+        lines.append(f"## {label}")
+        lines.append("")
+        for issue in (block.get("issues") or [])[:10]:
+            lines.append(f"- {_md_cell(issue)}")
+        for rec in (block.get("recommendations") or [])[:10]:
+            lines.append(f"- Fix: {_md_cell(rec)}")
+        lines.append("")
+    lines.append("Generated locally by the zero-egress Etsy SEO engine.")
+    lines.append("")
+    return "\n".join(lines)
+
+
 def _normalize_offsite_ads_rate(is_offsite_ads: bool, offsite_ads_rate: Optional[float]) -> float:
     """Resolve Etsy Offsite Ads fee rate: 0.0, 0.12 (>= $10k/yr), or 0.15 (< $10k/yr)."""
     if offsite_ads_rate is not None:

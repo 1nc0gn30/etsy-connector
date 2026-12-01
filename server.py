@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Etsy Connector - Root Server Launcher (v2.6.0)
+"""Etsy Connector - Root Server Launcher (v2.7.0)
 Engineered by Neal Frazier Tech (@1nc0gn30) • NullAI Platform.
 100% Python Standard Library — Zero External Dependencies.
 """
@@ -15,7 +15,7 @@ from etsy_connector.web_cockpit import run_server
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Etsy Connector Loopback Server (v2.6.0)")
+    parser = argparse.ArgumentParser(description="Etsy Connector Loopback Server (v2.7.0)")
     parser.add_argument("--host", default="127.0.0.1", help="Host to bind to (default: 127.0.0.1)")
     parser.add_argument("--port", type=int, default=8108, help="Port to bind to (default: 8108)")
     args = parser.parse_args()

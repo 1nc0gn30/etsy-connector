@@ -1,6 +1,6 @@
 {
   "name": "etsy-connector",
-  "version": "2.6.0",
+  "version": "2.7.0",
   "description": "Etsy Open API v3 & Antigravity MCP bridge with 13-tag SEO auditor, 0%/12%/15% fee/profit calculator, and Printify & Gelato POD payload generator.",
   "author": "Neal Frazier Tech (@1nc0gn30)",
   "license": "MIT",

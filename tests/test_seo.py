@@ -69,3 +69,50 @@ class TestSeoEngine(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestSeoMarkdownReport(unittest.TestCase):
+    def test_export_seo_markdown_complete_report(self):
+        from etsy_connector.seo_engine import audit_listing, export_seo_markdown
+
+        title = "Grandma's Garden Wildflower Sweatshirt, Cozy Cottagecore Gift, Floral Crewneck"
+        tags = [
+            "grandma sweatshirt", "garden crewneck", "cottagecore gift",
+            "wildflower shirt", "mothers day gift", "comfort colors 1717",
+            "plant lover gift", "floral sweater", "grandparent gift",
+            "gardening era", "botanical pullover", "watercolor flower",
+            "cozy grandma gift",
+        ]
+        desc = "Cozy garment-dyed crewneck sweatshirt perfect for grandmas, moms, and garden lovers. Crafted with premium soft fleece."
+        md = export_seo_markdown(audit_listing(title, tags, desc))
+        self.assertTrue(md.startswith("# Etsy SEO Audit Report\n"))
+        self.assertIn("| Title |", md)
+        self.assertIn("| Tags |", md)
+        self.assertIn("zero-egress Etsy SEO engine.", md)
+        self.assertTrue(md.endswith("\n"))
+        for line in md.split("\n"):
+            self.assertFalse("\r" in line)
+
+    def test_export_seo_markdown_neutralizes_table_breaks(self):
+        from etsy_connector.seo_engine import export_seo_markdown
+
+        audit = {
+            "overall_score": 80, "grade": "B", "is_ready_to_publish": False,
+            "title_audit": {"score": 80, "issues": ["Bad | pipe\nnewline"], "recommendations": ["Fix | it"], "valid": True},
+            "tags_audit": {"score": 80, "issues": [], "recommendations": [], "valid": True},
+            "description_score": 70, "description_issues": [], "description_recommendations": [],
+            "shared_keywords_count": 0, "shared_keywords": [],
+        }
+        md = export_seo_markdown(audit)
+        rows = [l for l in md.split("\n") if l.startswith("|")]
+        self.assertGreaterEqual(len(rows), 5)
+        for row in rows:
+            self.assertEqual(row.count("|"), 5, f"broken row: {row}")
+        self.assertNotIn("Bad | pipe", md)
+
+    def test_export_seo_markdown_rejects_invalid_input(self):
+        from etsy_connector.seo_engine import export_seo_markdown
+
+        for bad in (None, 42, "x", {}, {"title_audit": {}, "tags_audit": "x"}):
+            with self.assertRaises(ValueError):
+                export_seo_markdown(bad)
